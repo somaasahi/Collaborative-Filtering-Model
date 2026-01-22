@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker ps:*)",
+      "Bash(docker network:*)",
+      "Bash(docker inspect:*)",
+      "Bash(lsof:*)",
+      "Bash(docker compose:*)",
+      "Bash(claude --version)",
+      "Bash(docker exec:*)",
+      "Bash(docker exec candfans-mysql mysql -usail -ppassword candfans_api -N -e \"\nSELECT table_name FROM information_schema.tables WHERE table_schema = ''''candfans_api'''';\")",
+      "Bash(while read table)",
+      "Bash(do docker exec candfans-mysql mysql -usail -ppassword candfans_api -e \"TRUNCATE TABLE \\\\`$table\\\\`;\" 2)",
+      "Bash(/dev/null echo 'Truncated: $table' done)",
+      "Bash(make:*)"
+    ]
+  }
+}

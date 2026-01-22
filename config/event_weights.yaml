@@ -1,0 +1,42 @@
+events:
+  post_browsing:
+    base_weight: 0.1
+    half_life_days: 7
+    floor: 0.05
+    has_amount: false
+
+  like:
+    base_weight: 1.0
+    half_life_days: 30
+    floor: 0.1
+    has_amount: false
+
+  comment:
+    base_weight: 1.5
+    half_life_days: 45
+    floor: 0.15
+    has_amount: false
+
+  comment_boost:
+    base_weight: 1.0
+    half_life_days: 90
+    floor: 0.5
+    has_amount: true
+
+  chip_post:
+    base_weight: 1.3
+    half_life_days: 180
+    floor: 0.7
+    has_amount: true
+
+  purchase_post:
+    base_weight: 2.0
+    half_life_days: 180
+    floor: 0.8
+    has_amount: true
+
+  back_number:
+    base_weight: 1.0
+    half_life_days: 180
+    floor: 0.5
+    has_amount: true

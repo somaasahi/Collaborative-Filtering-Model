@@ -1,0 +1,7 @@
+# Recommendation system cron jobs
+# Run daily pipeline at 3:00 AM
+0 3 * * * cd /app && /usr/local/bin/python -m batch.daily_pipeline >> /var/log/recsys/batch.log 2>&1
+
+# Clean old log files weekly (keep last 7 days)
+0 4 * * 0 find /var/log/recsys -name "*.log" -mtime +7 -delete
+

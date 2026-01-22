@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+  # FastAPI Recommendation API
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: recsys-api
+    ports:
+      - "8001:8000"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - LOG_LEVEL=INFO
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - recsys-network
+      - external-service-network  # 既存サービスからのアクセス用
+
+  # Redis for recommendation storage
+  redis:
+    image: redis:7-alpine
+    container_name: recsys-redis
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - recsys-network
+
+  # Batch processing service
+  batch:
+    build:
+      context: .
+      dockerfile: Dockerfile.batch
+    container_name: recsys-batch
+    environment:
+      - MYSQL_HOST=${MYSQL_HOST:?MYSQL_HOST is required}
+      - MYSQL_PORT=${MYSQL_PORT:-3306}
+      - MYSQL_USER=${MYSQL_USER:-root}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:?MYSQL_DATABASE is required}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - OPTUNA_ENABLED=${OPTUNA_ENABLED:-false}
+      - MODEL_INTERACTION_DAYS=${MODEL_INTERACTION_DAYS:-365}
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+      - ./src:/app/src:ro
+      - ./batch:/app/batch:ro
+      - batch-logs:/var/log/recsys
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - recsys-network
+      - external-service-network  # 既存MySQLへの接続用
+
+volumes:
+  redis-data:
+    driver: local
+  batch-logs:
+    driver: local
+
+networks:
+  recsys-network:
+    driver: bridge
+  external-service-network:
+    external: true
+    name: ${EXTERNAL_NETWORK_NAME:?EXTERNAL_NETWORK_NAME is required}

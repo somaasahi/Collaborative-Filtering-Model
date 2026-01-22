@@ -1,0 +1,41 @@
+# Batch processing Dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    default-libmysqlclient-dev \
+    build-essential \
+    pkg-config \
+    cron \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy project files
+COPY pyproject.toml ./
+COPY config/ ./config/
+COPY src/ ./src/
+COPY batch/ ./batch/
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -e .
+
+# Create data directories
+RUN mkdir -p /app/data/raw /app/data/processed /app/data/models
+
+# Create log directory
+RUN mkdir -p /var/log/recsys
+
+# Copy crontab
+COPY crontab /etc/cron.d/recsys-cron
+RUN chmod 0644 /etc/cron.d/recsys-cron && \
+    crontab /etc/cron.d/recsys-cron
+
+# Create entrypoint script
+RUN echo '#!/bin/bash\n\
+# Start cron in foreground\n\
+echo "Starting cron..."\n\
+cron -f' > /app/entrypoint.sh && chmod +x /app/entrypoint.sh
+
+# Run cron
+CMD ["/app/entrypoint.sh"]
