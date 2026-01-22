@@ -40,7 +40,6 @@ MySQL → Extract → Transform → Train → Evaluate → Deploy → Redis → 
 | ドキュメント | 内容 |
 |-------------|------|
 | **[セットアップガイド](docs/SETUP.md)** | 新規参画者向けの環境構築手順 |
-| **[実行フロー](docs/EXECUTION_FLOW.md)** | 日次運用、定期実行設定、トラブルシューティング |
 | **[設計書](docs/ARCHITECTURE.md)** | アルゴリズム、スコア計算、評価方法、API仕様 |
 
 ## API エンドポイント
